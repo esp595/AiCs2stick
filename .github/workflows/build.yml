@@ -1,0 +1,35 @@
+name: Build M5StickS3 Firmware
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Install ESP32 Core and Libraries
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://github.io
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+          arduino-cli lib install "M5Unified" "M5GFX"
+
+      - name: Compile Sketch for ESP32-S3
+        run: |
+          mkdir -p build
+          arduino-cli compile --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc,PSRAM=opi --output-dir build CS2_StickS3
+
+      - name: Upload Binary Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CS2_StickS3_bin
+          path: build/CS2_StickS3.ino.bin
