@@ -25,7 +25,8 @@ jobs:
 
       - name: Compile Sketch for ESP32-S3
         run: |
-          mkdir -p build
+          mkdir -p CS2_StickS3 build
+          cp CS2_StickS3.ino CS2_StickS3/
           arduino-cli compile --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc,PSRAM=opi --output-dir build CS2_StickS3
 
       - name: Upload Binary Artifact
