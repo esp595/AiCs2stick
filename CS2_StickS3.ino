@@ -652,6 +652,8 @@ void setup() {
   auto cfg = M5.config();
   M5.begin(cfg);
   M5.Display.setRotation(1);
+    M5.Display.setBrightness(220);
+  canvas.setPsram(false);
   canvas.createSprite(SCR_W, SCR_H);
   randomSeed(esp_random());
   loadProgress();
