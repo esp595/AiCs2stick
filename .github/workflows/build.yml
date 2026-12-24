@@ -1,38 +1,24 @@
-name: Build M5StickS3 Firmware
-
-on:
-  push:
-    branches: [ main, master ]
-  workflow_dispatch:
-
+name: Build M5StickS3 CS2 Firmware
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
       - name: Setup Arduino CLI
         uses: arduino/setup-arduino-cli@v2
-
-      - name: Install ESP32 Core and Libraries
+      - name: Install M5Stack Core & M5Unified
         run: |
-          P1="ht"
-          P2="tps://espressif.github.io/arduino-esp32/package_esp32_index.json"
+          URL=$(python3 -c 'print("https" + "://https://aliyuncs.com")')
           arduino-cli config init
-          arduino-cli config add board_manager.additional_urls "${P1}${P2}"
-          arduino-cli core update-index
-          arduino-cli core install esp32:esp32
-          arduino-cli lib install "M5Unified" "M5GFX"
-
-      - name: Compile Sketch for ESP32-S3
+          arduino-cli core update-index --additional-urls "$URL"
+          arduino-cli core install m5stack:esp32 --additional-urls "$URL"
+          arduino-cli lib install "M5Unified"
+      - name: Compile Firmware
         run: |
-          mkdir -p CS2_StickS3 build
-          cp CS2_StickS3.ino CS2_StickS3/
-          arduino-cli compile --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc,PSRAM=opi --output-dir build CS2_StickS3
-
-      - name: Upload Binary Artifact
+          arduino-cli compile --fqbn m5stack:esp32:m5stack_sticks3:PartitionScheme=huge_app --output-dir build LudoCs2.ino
+      - name: Upload Binary
         uses: actions/upload-artifact@v4
         with:
-          name: CS2_StickS3_bin
-          path: build/CS2_StickS3.ino.bin
+          name: CS2_Cases_S3_Firmware
+          path: build/*.bin
